@@ -30,7 +30,7 @@ internal static class Feed
         return value;
     }
 
-    internal static JsonObject Read(string path)
+    static JsonObject Signed(string path)
     {
         Require(new FileInfo(path).Length is > 0 and <= MaxIndex, "Invalid catalog size");
         var envelope = JsonNode.Parse(File.ReadAllBytes(path))!;
@@ -44,12 +44,28 @@ internal static class Feed
         Require(verifier.VerifyData(bytes, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1),
             "Invalid Aozora catalog signature");
         var body = JsonNode.Parse(bytes)!.AsObject();
-        Require((int)body["format"]! == 1 && (int)body["minimumInstaller"]! == 1 &&
-            (long)body["version"]! > 0 && !(bool)body["testOnly"]!, "Expected a production v1 catalog");
+        int format = (int)body["format"]!;
+        Require(format is 1 or 2 && (int)body["minimumInstaller"]! == format &&
+            (long)body["version"]! > 0 && !(bool)body["testOnly"]!, "Expected a signed production resource file");
         return body;
     }
 
-    internal static void CheckPacks(string folder, JsonObject body)
+    internal static JsonObject Read(string path)
+    {
+        var body = Signed(path);
+        if ((int)body["format"]! == 2)
+        {
+            string latest = Path.Combine(Path.GetDirectoryName(path)!, "latest.json");
+            Require(new FileInfo(latest).Length <= 65536, "Version descriptor too large");
+            var pointer = Signed(latest);
+            Require((int)pointer["format"]! == 2 && (long)pointer["version"]! == (long)body["version"]! &&
+                (long)pointer["catalogBytes"]! == new FileInfo(path).Length &&
+                (string)pointer["catalogSha256"]! == FileHash(path), "Version descriptor does not match the catalog");
+        }
+        return body;
+    }
+
+    internal static void CheckPacks(string folder, JsonObject body, string? history = null)
     {
         var packs = body["packs"]!.AsObject();
         var parts = body["parts"]!.AsObject();
@@ -58,13 +74,20 @@ internal static class Feed
         var keys = new HashSet<string>();
         var wanted = new HashSet<string>();
         long version = (long)body["version"]!;
+        bool full = (int)body["format"]! == 2;
+        if (full) FullInventory.Validate(body, wanted);
         foreach (var row in scenes)
         {
             string key = (string)row!["key"]!;
             Require(Regex.IsMatch(key, @"\A(Home|Scenario)/[1-9][0-9]*\z") && keys.Add(key), "Invalid or duplicate scene");
             Require((long)row["version"]! >= 1 && (long)row["version"]! <= version, "Invalid scene version");
             Require(row["files"]!["scene.json"] != null, "Scene missing: " + key);
-            foreach (var file in row["files"]!.AsObject()) wanted.Add((string)file.Value!);
+            foreach (var file in row["files"]!.AsObject())
+            {
+                LibraryArchive.CheckCatalogPath($"scenes/{key.ToLowerInvariant()}/{file.Key}");
+                wanted.Add(Digest((string)file.Value!));
+            }
+            if (full) continue;
             foreach (var entry in row["assets"]!.AsObject())
             {
                 string hash = (string)entry.Value!["sha256"]!;
@@ -72,7 +95,7 @@ internal static class Feed
                 wanted.Add(hash);
             }
         }
-        Require(keys.Count > 0 && wanted.SetEquals(parts.Select(p => p.Key)), "Inconsistent scene references");
+        Require((full || keys.Count > 0) && wanted.SetEquals(parts.Select(p => p.Key)), "Inconsistent resource references");
         Require(groups.Select(g => g.Key).ToHashSet().SetEquals(packs.Select(p => p.Key)), "Inconsistent pack references");
         var buffer = new byte[128 * 1024];
         foreach (var (hash, pack) in packs)
@@ -81,7 +104,7 @@ internal static class Feed
             Require(number > 0 && number <= version, "Invalid pack release");
             var name = Digest(hash) + ".ldpack";
             var file = number == version ? Path.Combine(folder, name)
-                : Path.GetFullPath(Path.Combine(folder, "..", "resources-" + number, name));
+                : Path.GetFullPath(Path.Combine(history ?? Path.Combine(folder, ".."), "resources-" + number, name));
             using var input = File.OpenRead(file);
             Require(input.Length is > 0 and < AssetLimit && input.Length == (long)pack["bytes"]!, "Invalid size: " + name);
             Require(FileHash(file) == hash, "Invalid pack hash: " + name);

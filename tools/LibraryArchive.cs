@@ -8,7 +8,7 @@ using static Feed;
 
 internal static class LibraryArchive
 {
-    const long PayloadLimit = 1792L * 1024 * 1024;
+    internal const long PayloadLimit = 1792L * 1024 * 1024;
     const string Prefix = "AozoraLibrary/";
     static readonly DateTimeOffset FixedTime = new(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
@@ -28,24 +28,19 @@ internal static class LibraryArchive
         var index = CheckedJson(Path.Combine(path, "index.json"), sha);
         var files = index["files"]!.AsObject();
         var assets = CheckedJson(Path.Combine(path, "assets.json"), (string)files["assets.json"]!);
+        if ((int)feed["format"]! == 2)
+            FullInventory.Compare(feed, assets, CheckedJson(Path.Combine(path, "music.json"), (string)files["music.json"]!),
+                CheckedJson(Path.Combine(path, "artwork.json"), (string)files["artwork.json"]!));
         var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var (_, asset) in assets)
         {
             var hash = Digest((string)asset!["sha256"]!);
-            var relative = (string)asset["kind"]! switch
-            {
-                "bundle" => $"objects/bundles/{hash[..2]}/{hash}.bundle",
-                "audio" => $"objects/audio/{hash[..2]}/{hash}.ogg",
-                "image" => $"objects/images/{hash[..2]}/{hash}.png",
-                _ => throw new InvalidDataException("Unknown object kind")
-            };
-            names[relative] = hash;
+            names[ObjectPath(asset, hash)] = hash;
         }
         var docs = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["index.json"] = sha };
         foreach (var (name, digest) in files)
         {
-            Require(Regex.IsMatch(name, @"\A(assets|artwork|music|scenes/(home|scenario)/[1-9][0-9]*/(scene|dialogue|voices/(jp|gl|cn)|subtitles/(ja|ko|en|th|zh-Hant|zh-Hans)))\.json\z"),
-                "Unexpected catalog file: " + name);
+            CheckCatalogPath(name);
             docs.Add(name, Digest((string)digest!));
         }
         var scenes = feed["scenes"]!.AsArray();
@@ -102,6 +97,23 @@ internal static class LibraryArchive
         finally { archive?.Dispose(); }
         if (single == null) Require(volumes.All(p => new FileInfo(p).Length < AssetLimit), "ZIP exceeds release limit");
         Console.WriteLine($"Created {part} ZIPs, {names.Count} objects, {docs.Count} catalog files, revision {revision}.");
+    }
+
+    internal static string ObjectPath(JsonNode asset, string hash)
+    {
+        return (string)asset["kind"]! switch
+        {
+            "bundle" => $"objects/bundles/{hash[..2]}/{hash}.bundle",
+            "audio" => $"objects/audio/{hash[..2]}/{hash}.ogg",
+            "image" => $"objects/images/{hash[..2]}/{hash}.png",
+            _ => throw new InvalidDataException("Unknown object kind")
+        };
+    }
+
+    internal static void CheckCatalogPath(string name)
+    {
+        Require(Regex.IsMatch(name, @"\A(assets|artwork|music|scenes/(home|scenario)/[1-9][0-9]*/(scene|dialogue|voices/(jp|gl|cn)|subtitles/(ja|ko|en|th|zh-Hant|zh-Hans)))\.json\z"),
+            "Unexpected catalog file: " + name);
     }
 
     static JsonObject CheckedJson(string path, string expected)

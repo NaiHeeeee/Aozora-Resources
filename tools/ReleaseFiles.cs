@@ -8,32 +8,35 @@ internal static class ReleaseFiles
         body["packs"]!.AsObject().Where(p => (long)p.Value!["version"]! == (long)body["version"]!)
             .Select(p => Digest(p.Key) + ".ldpack");
 
-    internal static void Stage(string channel, string root, string? library)
+    internal static void Stage(string channel, string root, string? library, string? history = null)
     {
         var catalog = Path.Combine(channel, "resources.json");
         var body = Read(catalog);
         long version = (long)body["version"]!;
+        Require(history == null || (int)body["format"]! == 2, "Explicit history requires a full catalog");
         var folder = Path.Combine(root, $"resources-{version}");
         Require(!Directory.Exists(folder), "Release directory already exists");
         Directory.CreateDirectory(folder);
         File.Copy(catalog, Path.Combine(folder, "resources.json"));
+        if ((int)body["format"]! == 2) File.Copy(Path.Combine(channel, "latest.json"), Path.Combine(folder, "latest.json"));
         foreach (var file in NewPacks(body))
             File.Copy(Path.Combine(channel, file), Path.Combine(folder, file));
         if (library != null) LibraryArchive.Write(library, folder);
-        Verify(folder, true);
+        Verify(folder, true, history);
     }
 
-    internal static void Verify(string folder, bool seal)
+    internal static void Verify(string folder, bool seal, string? history = null)
     {
         var catalog = Path.Combine(folder, "resources.json");
         var body = Read(catalog);
         long version = (long)body["version"]!;
         Require(new DirectoryInfo(folder).Name == $"resources-{version}", "Release tag mismatch");
-        CheckPacks(folder, body);
+        CheckPacks(folder, body, history);
         var hashes = new SortedDictionary<string, string>(StringComparer.Ordinal)
         {
             ["resources.json"] = FileHash(catalog)
         };
+        if ((int)body["format"]! == 2) hashes.Add("latest.json", FileHash(Path.Combine(folder, "latest.json")));
         foreach (var name in NewPacks(body)) hashes.Add(name, name[..64]);
         int parts = Directory.GetFiles(folder, "*.zip").Length;
         for (int n = 1; n <= parts; n++)
