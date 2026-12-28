@@ -4,13 +4,13 @@
 
 第 1 版包括 289 个记忆大厅、17 个剧情场景、406 条曲目和 3 组公共图集。共 715 个可选条目。主程序和资源库独立发布，使用 [晴窗 Aozora 1.0.0 Windows x64 播放版](https://github.com/NaiHeeeee/Aozora/releases/tag/v1.0.0)即可打开。
 
-[官网](https://naihe.de/Aozora/) · [使用手册](https://github.com/NaiHeeeee/Aozora/blob/main/Docs/Aozora.md) · [资源发布页](https://github.com/NaiHeeeee/Aozora-Resources/releases/tag/resources-1) · [第 1 版清单](releases/resources-1.md) · [制包与验证](MAINTAINING.md)
+[官网](https://aozora.naihee.com/) · [使用手册](https://github.com/NaiHeeeee/Aozora/blob/main/Docs/Aozora.md) · [资源发布页](https://github.com/NaiHeeeee/Aozora-Resources/releases/tag/resources-1) · [第 1 版清单](releases/resources-1.md) · [制包与验证](MAINTAINING.md)
 
 ![晴窗 Aozora 实机画面 · 梓（泳装）记忆大厅](https://raw.githubusercontent.com/NaiHeeeee/Aozora/gh-pages/media/azusa.png)
 
 ## 首次安装
 
-需要一次取得播放器与资源库时，可在[官网下载中心](https://naihe.de/Aozora/zh-CN/download/#full)选择全量包，核对同名 `.sha256` 后解压，运行 `Aozora\启动晴窗.cmd`。以下步骤适用于分开下载程序和资源的用户。
+需要一次取得播放器与资源库时，可在[官网下载中心](https://aozora.naihee.com/zh-CN/download/#full)选择全量包，核对同名 `.sha256` 后解压，运行 `Aozora\启动晴窗.cmd`。以下步骤适用于分开下载程序和资源的用户。
 
 1. 完整解压 [Windows 播放版](https://github.com/NaiHeeeee/Aozora/releases/download/v1.0.0/Aozora-Windows-x64.zip)并运行 `Aozora.exe`。播放器已内置 Spine，场景和音乐单独获取。
 2. 需要完整库时，下载上面的**两卷 ZIP**。这两卷可分别解压，先核对文件名和摘要，再解压到同一个新目录，合并同名的 `AozoraLibrary`。请保留旧库和自定义文件。

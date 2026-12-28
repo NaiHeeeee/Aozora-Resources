@@ -13,7 +13,7 @@
 
 公开资源无需登录。用播放版从「在线获取资源」或「资源管理 → 检查更新」选择内容，确认后才开始下载。校验全库时可查看读取速度和当前阶段剩余时间。
 
-[官网使用指南](https://naihe.de/Aozora/zh-CN/guide/) · [完整使用说明](https://github.com/NaiHeeeee/Aozora-Resources/blob/main/README.md) · [仓库内校验表](https://github.com/NaiHeeeee/Aozora-Resources/blob/main/releases/resources-1.sha256)
+[官网使用指南](https://aozora.naihee.com/zh-CN/guide/) · [完整使用说明](https://github.com/NaiHeeeee/Aozora-Resources/blob/main/README.md) · [仓库内校验表](https://github.com/NaiHeeeee/Aozora-Resources/blob/main/releases/resources-1.sha256)
 
 ## 内容与校验
 
