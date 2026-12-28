@@ -1,4 +1,5 @@
 #requires -Version 7.2
+# SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string] $PlayerZip,

@@ -6,6 +6,10 @@
 
 ## 第一次使用
 
+**第 1 版完整资源库**　[下载第 1 份](https://github.com/NaiHeeeee/Aozora-Resources/releases/download/resources-1/Aozora-Library-1-01.zip) · [下载第 2 份](https://github.com/NaiHeeeee/Aozora-Resources/releases/download/resources-1/Aozora-Library-1-02.zip) · [SHA-256 校验表](https://github.com/NaiHeeeee/Aozora-Resources/releases/download/resources-1/SHA256SUMS.txt)
+
+请下载两份 ZIP，按编号解压到同一新目录，再用晴窗打开合并后的 `AozoraLibrary`。GitHub 发布页包含资源库和更新包，客户端另行安装。
+
 如果你拿到的是 `Aozora-Windows-x64-Full-1.zip`，把整个 `Aozora` 文件夹解压到新的本地目录，双击 **启动晴窗.cmd**。它会打开随包资源库，无需再次下载。
 
 已有晴窗客户端时，选用以下一种方式安装资源。
@@ -23,7 +27,7 @@
 
 ## 已有资源库
 
-正式源发布后，可在 PowerShell 中从晴窗目录启动客户端并指定更新地址。
+在晴窗程序目录打开 PowerShell，使用下列命令指定正式更新源。也可以把 `--resource-feed` 和后面的地址一并加到快捷方式目标的程序路径之后。
 
 ```powershell
 .\Aozora.exe --resource-feed "https://github.com/NaiHeeeee/Aozora-Resources/releases/latest/download/resources.json"
@@ -37,4 +41,8 @@
 
 在 PowerShell 中运行 `Get-FileHash .\Aozora-Library-1-01.zip -Algorithm SHA256`，将结果与[校验表](releases/resources-1.sha256)对应行比对。第二份也需独立核对。
 
-资源与应用分开维护。场景、美术、音频等内容的权利归各自权利人所有。
+## 许可
+
+本仓库自有的源代码和维护脚本采用 [GNU 通用公共许可证第 3 版](LICENSE) 或自由软件基金会发布的任意更高版本（`GPL-3.0-or-later`）。软件按许可证条款提供，不附带担保。
+
+第三方美术、模型、语音、音乐、商标及其他素材的权利归各自权利人所有。上述代码许可不授予对这些素材或独立客户端的再许可权。使用或分发时请遵守相应授权。
