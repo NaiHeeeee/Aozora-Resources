@@ -1,0 +1,28 @@
+using static Feed;
+
+try
+{
+    switch (args)
+    {
+        case ["archive", var library, var output]:
+            LibraryArchive.Write(library, output);
+            break;
+        case ["single", var source, var folder, var zip]:
+            LibraryArchive.Write(source, folder, zip);
+            break;
+        case ["verify", var release]:
+            ReleaseFiles.Verify(release, false);
+            break;
+        case ["stage", var channel, var releases, .. var options] when options.Length <= 1:
+            ReleaseFiles.Stage(channel, releases, options.FirstOrDefault());
+            break;
+        default:
+            throw new ArgumentException("Expected: archive LIBRARY CHANNEL | single LIBRARY CHANNEL ZIP | stage CHANNEL RELEASES [LIBRARY] | verify RELEASE");
+    }
+    return 0;
+}
+catch (Exception e)
+{
+    Console.Error.WriteLine(e.Message);
+    return 1;
+}

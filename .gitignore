@@ -1,0 +1,24 @@
+# Keep the public tree small. Release assets and local libraries live outside it.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/MAINTAINING.md
+!/releases/
+!/tools/
+/releases/*
+!/releases/resources-*.md
+!/releases/resources-*.sha256
+/tools/*
+!/tools/*.ps1
+!/tools/*.cs
+!/tools/*.csproj
+*.ldpack
+*.zip
+*.bundle
+*.ogg
+*.pfx
+*.key
+*.pem
+**/bin/
+**/obj/
