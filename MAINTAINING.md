@@ -1,14 +1,14 @@
-# 本地制包与维护
+# 晴窗 Aozora 资源维护与校验
 
 [使用与许可](README.md) · [第 1 版清单](releases/resources-1.md) · [第 1 版校验表](releases/resources-1.sha256)
 
-资源仓只保存文档、独立的 GPL-3.0-or-later 工具和校验表。请将原生库、客户端、个人配置、签名材料和所有生成物放在 Git 工作树外。现有游戏素材没有单独再分发授权。下列步骤只生成或验证本地文件。上传附件和更改仓库可见性需另行确认。
+资源仓只保存文档、独立的 GPL-3.0-or-later 工具和校验表。请将原生库、客户端、个人配置、签名材料和所有生成物放在 Git 工作树外。现有游戏素材没有单独再分发授权。下列步骤只生成或验证本地文件。[资源仓](https://github.com/NaiHeeeee/Aozora-Resources)公开提供 `resources-1`。客户端 [v1.0.0](https://github.com/NaiHeeeee/Aozora/releases/tag/v1.0.0) 与资源批次分开维护，更新程序或修订文档无需重签资源。
 
 ## 制作 Windows x64 本地整合包
 
-以晴窗 0.2.0 内置 Spine 的播放版和第 1 版完整资源为例。工具根据程序、适配器源码和运行时许可自动核对版本，也支持旧基础版。使用 .NET 9 SDK 和 PowerShell 7.2 以上版本，在资源仓根目录运行。示例使用 PowerShell 7.4 的原生命令失败即停设置。已有完整 ZIP 时，此步骤无需签名密钥、Unity 编辑器或 Spine。
+以晴窗 1.0.0 Windows x64 播放版和第 1 版完整资源为例。工具检查版本标记、配套源码、适配器和运行时许可。使用 .NET 9 SDK 和 PowerShell 7.2 以上版本，在资源仓根目录运行。示例使用 PowerShell 7.4 的原生命令失败即停设置。已有完整 ZIP 时，此步骤无需签名密钥、Unity 编辑器或 Spine。
 
-1. 将同一构建的 `Aozora-Windows-x64.zip`、`Aozora-source.zip` 和原始 `SHA256SUMS.txt` 放入同一目录。请先从可信渠道独立核对校验表。可在已审查的客户端工程中运行 `Tests\Test-Archives.ps1 -SourceArchive <源码包> -PlayerArchive <程序包> -WithSpine` 复核播放版。检查基础版时省略 `-WithSpine`。不要从待验证的 ZIP 内执行脚本。
+1. 将同一构建的 `Aozora-Windows-x64.zip`、`Aozora-source.zip` 和原始 `SHA256SUMS.txt` 放入同一目录。请先从可信渠道独立核对校验表。可在从同版配套源码解压并已审查的客户端工程中运行 `Tests\Test-Archives.ps1 -SourceArchive <源码包> -PlayerArchive <程序包> -WithSpine` 复核播放版。检查基础版时省略 `-WithSpine`。不要从待验证的 ZIP 内执行脚本。
 2. 准备由本仓库工具生成的单卷原生库，或同一修订的全部 ZIP。两卷示例使用[第 1 版校验表](releases/resources-1.sha256)核对。若有整套发布附件，先按下文执行 `verify`。
 3. 将示例路径换成本机路径，使用新文件名。请给输出及解压验证留足空间。
 
@@ -16,7 +16,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $base = 'D:\AozoraMaintenance'
-$player = "$base\Release-0.2.0-r4\Aozora-Windows-x64.zip"
+$player = "$base\Release-1.0.0\Aozora-Windows-x64.zip"
 $release = "$base\GitHub\resources-1"
 $volumes = @("$release\Aozora-Library-1-01.zip", "$release\Aozora-Library-1-02.zip")
 foreach ($file in $volumes) {
@@ -25,7 +25,7 @@ foreach ($file in $volumes) {
         throw "资源卷校验未通过 $file"
     }
 }
-$dest = "$base\Aozora-Windows-x64-Spine-0.2.0-r4-Library-1.zip"
+$dest = "$base\Aozora-Windows-x64-1.0.0-Library-1.zip"
 .\tools\New-Portable.ps1 -PlayerZip $player -LibraryZip $volumes -Destination $dest
 Get-FileHash -LiteralPath $dest -Algorithm SHA256 | Format-List Path, Hash
 Get-Content -LiteralPath "$dest.sha256"
@@ -40,7 +40,7 @@ Get-Content -LiteralPath "$dest.sha256"
 - 核对库入口、修订收据、索引、目录表、对象大小与 SHA-256。缺卷、重复、越界路径、额外文件及旧包结构会中止制包。完整性校验不代替签名验证、客户端语义检查或素材授权。
 - 工具先写临时文件，成功后生成 ZIP 与同名 `.zip.sha256`。任一目标已存在都会停止。整合包根目录及 `Aozora\` 下均保留客户端的 `LICENSE` 和 `THIRD-PARTY-LICENSES.txt`。包内 `Aozora\Aozora-source.zip` 与 `Aozora\SHA256SUMS.txt` 原样来自客户端构建。第三方通知位于 `Aozora\Resources\Notices`。
 - 启动脚本用 `--source` 指定 `Aozora\AozoraLibrary`，不改写 `Resources\Library.txt`。在新目录试解压，检查程序文件与原始 ZIP 一致，核对场景计数并执行全库校验。播放版还需抽查大厅、剧情和音乐，基础版只检查管理与导入。
-- 单独备份资源仓工具源码及根目录的 GPL `LICENSE`。不要用它替换整合包内的 MPL-2.0 许可，也不要把制包代码并入晴窗。客户端许可、Spine 二次开发要求和拟用源码地址见[许可与免责声明](README.md#许可与免责声明)。
+- 单独备份资源仓工具源码及根目录的 GPL `LICENSE`。不要用它替换整合包内的 MPL-2.0 许可，也不要把制包代码并入晴窗。客户端许可、Spine 二次开发要求和源码地址见[许可与免责声明](README.md#许可与免责声明)。
 
 ### 制包回归
 
@@ -67,7 +67,7 @@ dotnet $tool verify "$base\GitHub\resources-1"
 
 `resources-1` 使用格式 2 的全库清单，版本号为 1。制作独立基线时从已验证的完整原生库出发，使用全新工作目录，不传入旧目录或历史清单。先在本机完成演练，保留现有发布和回退副本。
 
-使用主仓的 MPL-2.0 工具 `ResourceUpdater` 和 `LibraryTool` 生成及检查资源。签名使用 Windows CNG 中已有的密钥。资源仓的 GPL-3.0-or-later 工具独立验证公钥和数据文件。不要导出密钥或把凭据写入客户端、Git 或脚本。
+**本节和「后续增量」供维护签名清单的制包者使用。** `$updater` 指向支持 `pack-full` 的全库制包工具。晴窗 1.0.0 附带的 `ResourceUpdater` 支持读取格式 2 的清单，但没有 `pack-full` 命令。仅使用公开仓库时，可运行上面的校验、整合包制作及下方的客户端复查。不可用 `pack` 或 `pack-scenes` 替代全库签名步骤。签名使用 Windows CNG 中已有的密钥。资源仓的 GPL-3.0-or-later 工具独立验证公钥和数据文件。不要导出密钥或把凭据写入客户端、Git 或脚本。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -117,15 +117,24 @@ dotnet $tool verify $candidate $history
 
 `stage-full` 仅收录新增分包、`resources.json`、`latest.json` 和 `SHA256SUMS.txt`。复用的分包留在原标签下。每个附件须小于 2 GiB，每次至多 1000 个附件，参阅 [GitHub Releases 限制](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)。
 
-### 在客户端仓库演练
+## 在 1.0.0 客户端复查
 
-运行 `dotnet run --project Tools/ResourceUpdater.Tests -- --rehearse EMPTY_DIR CHANNEL HISTORY REFERENCE_LIBRARY`，依次传入新安装目录、候选目录、历史目录和原生库。演练第 1 版时，历史目录使用另一个空目录，以确认没有历史依赖。测试以本地文件响应匿名请求，检查从空库选择一个大厅、自动补音乐、补齐全库以及复查零更新。使用 `LibraryTool verify` 复核修订。另可运行 `Tests/Test-Standalone.ps1 -ResourceChannel CHANNEL -ResourceHistory HISTORY` 对已构建的隔离测试版做窗口回归。
+在已审阅的[主仓代码](https://github.com/NaiHeeeee/Aozora)根目录运行。将示例路径换成真实的原生库和本地发布附件目录。两个命令均不会安装资源。
 
-### 公开前的复核
+```powershell
+$library = 'D:\AozoraMaintenance\AozoraLibrary'
+$channel = 'D:\AozoraMaintenance\GitHub\resources-1'
+dotnet run --project Tools/LibraryTool -- verify $library
+dotnet run --project Tools/ResourceUpdater -- check $library $channel
+```
 
-`NaiHeeeee/Aozora-Resources` 当前保持私有。保留全部仍在使用的附件和本机回退副本。先逐项核实新旧素材、历史 ZIP、每个可下载分包、元数据、Git 历史及配套说明的分发权。任何未确认项都应阻止公开。核实后还需另行确认切换可见性和发布，本文命令只操作本地。
+核对未修改的第 1 版全库，应显示 `current=715 selected=0 bytes=0`。可将 `$channel` 换成 [resources.json 的固定地址](https://github.com/NaiHeeeee/Aozora-Resources/releases/latest/download/resources.json)检查公开渠道。运行 `dotnet run --project Tools/ResourceUpdater.Tests` 可用合成数据检查签名、依赖选择、中断恢复和本地冲突。图形界面可用「资源管理 → 校验全库」复核实际文件。
 
-将来启用时，使用递增的 `resources-<版本>` 标签。核验所有新增附件和仍引用的历史附件后，再将该版指定为 Latest。客户端通过 [GitHub 的固定 Latest 地址](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)读取 `latest.json`，再按版本读取 `resources.json`。分包从清单中指明的原始标签下载。禁止覆盖同名分包或删除历史依赖。上线验收需从无凭据环境检查匿名下载、跳转、续传、低版本升级和取消恢复。发现错误时发布更高版本的修订，避免强制降级。
+## 发布渠道
+
+客户端 1.0.0 直接读取 Latest 下的 `resources.json`，再按签名清单指定的原始标签选择分包。`latest.json` 仍是发行附件，供相应制包与验证工具使用。公开下载无需向客户端提供仓库凭据。
+
+使用递增的 `resources-<版本>` 标签。核验全部新增附件和仍引用的历史附件后，再将新一版指定为 Latest。请勿覆盖同名分包或删除仍被引用的历史附件。用匿名请求复核清单与附件的可访问性，检查续传、取消和恢复。先核实素材、元数据和配套内容的分发范围，保留回退副本。
 
 ## 复核范围
 

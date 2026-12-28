@@ -18,7 +18,7 @@ internal static class PortableArchive
     const string ThirdParty = "THIRD-PARTY-LICENSES.txt";
     // Reviewed client notices. Recheck the upstream terms before updating either digest.
     const string MplHash = "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85";
-    const string TermsHash = "99909bd4e61c07ce4f5e1ba6e741181908de3e51be2bd86e884086072c27e297";
+    const string TermsHash = "1ea07cf6c5893e19332ef90bd35a5c1265752694b1103b5fc546444497e86e5a";
     const string SpineTermsHash = "24f517153a2b090abc002972d4ec13f6aec3ac002c88d764b9067f2da1457a7e";
     const string Module = "Modules/SpineUnity/";
     const string SpineTerms = "Resources/Notices/Spine-LICENSE.txt";
@@ -35,13 +35,13 @@ internal static class PortableArchive
         也可在 Aozora.exe 中选择「打开资源库」，指定同级 AozoraLibrary。
         直接运行程序可能打开上次保存的库。导入前请备份，勿覆盖个人库。
         {(spine ? "已集成 Spine 播放模块。选择场景并调整音量后，可点击「设为壁纸」。" : "基础版仅管理资源，不能播放互动壁纸。")}
-        资源检查由用户手动发起。仓库仍为私有时，请使用随包库或离线导入。
+        可直接使用随包库。联网后在「资源管理」中点击「检查更新」，确认后才下载。
         使用说明、版本说明和隐私说明见 Resources\Docs。
 
         晴窗是非官方工具，与游戏权利人无隶属关系。游戏素材归各自权利人。
         此本地整合包包含外部提供的资源。代码许可不授予素材再分发权。
         主程序自有代码适用 MPL-2.0，条款见 LICENSE，对应源码见 Aozora-source.zip。
-        拟用源码仓库 https://github.com/NaiHeeeee/Aozora
+        源码仓库 https://github.com/NaiHeeeee/Aozora
         Unity 等组件保留各自条款，见 THIRD-PARTY-LICENSES.txt 和 Resources\Notices。
         spine-unity 适用专有许可，集成或二次开发含 Spine 的版本须自备有效的 Spine Editor 许可证。
         独立制包工具采用 GPL-3.0-or-later，未编入客户端。
